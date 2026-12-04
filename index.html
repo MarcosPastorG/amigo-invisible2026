@@ -203,57 +203,17 @@
             <span class="step-pill step-pill--success">✓ Sorteo completado</span>
             <span id="sent-progress-pill" class="progress-pill">0 de 0 enviados</span>
           </div>
-          <h2 id="dist-heading" class="card-title">Panel del sorteo familiar</h2>
+          <h2 id="dist-heading" class="card-title">Envía los sobres secretos</h2>
           <p class="card-desc">
-            Envía a cada familiar <strong>únicamente su enlace</strong> o consulta el tablón de deseos para ver qué va pidiendo cada uno.
+            Manda a cada familiar <strong>únicamente su enlace</strong>. Dentro podrán ver quién les ha tocado, qué quiere esa persona y apuntar sus propios deseos.
           </p>
         </div>
 
         <!-- Resumen compacto del evento -->
         <div class="event-summary-strip" id="dist-event-summary"></div>
 
-        <!-- Pestañas del Modo Organizador: Reparto de enlaces vs Listas de deseos -->
-        <div class="seg-tabs" role="tablist" aria-label="Secciones del sorteo">
-          <button
-            type="button"
-            id="org-tab-links"
-            class="seg-tab is-active"
-            role="tab"
-            aria-selected="true"
-            aria-controls="org-panel-links"
-          >
-            📨 Enlaces secretos
-          </button>
-          <button
-            type="button"
-            id="org-tab-wishes"
-            class="seg-tab"
-            role="tab"
-            aria-selected="false"
-            aria-controls="org-panel-wishes"
-          >
-            🎁 Listas de deseos
-          </button>
-        </div>
-
-        <!-- Panel 1: Lista de participantes con botones de envío -->
-        <div id="org-panel-links" role="tabpanel" aria-labelledby="org-tab-links">
-          <ul id="distribution-list" class="distribution-list"></ul>
-        </div>
-
-        <!-- Panel 2: Tablón de listas de deseos de todos los participantes -->
-        <div id="org-panel-wishes" role="tabpanel" aria-labelledby="org-tab-wishes" hidden>
-          <div class="board-toolbar">
-            <span id="org-sync-status" class="sync-status">☁️ Conectado en tiempo real</span>
-            <button type="button" id="org-refresh-wishes-btn" class="btn btn--outline btn--small">
-              🔄 Actualizar listas
-            </button>
-          </div>
-          <p class="helper-text">
-            Aquí aparece lo que cada familiar va añadiendo desde su móvil. Si alguien mayor necesita ayuda, también puedes pulsar en <em>«Editar deseos»</em> en su tarjeta.
-          </p>
-          <div id="org-wishlists-board" class="wishlists-board"></div>
-        </div>
+        <!-- Lista de participantes con botones de envío -->
+        <ul id="distribution-list" class="distribution-list"></ul>
 
         <!-- Nota de persistencia y botón de reinicio -->
         <div class="dist-footer">
@@ -396,33 +356,6 @@
           <p id="my-wish-feedback" class="inline-feedback" role="alert" hidden></p>
 
           <ul id="my-wishes-list" class="wish-items-list" aria-live="polite"></ul>
-        </div>
-
-        <!-- 3. APARTADO FAMILIAR: Ver qué quieren todas las personas del sorteo -->
-        <div class="family-board-section" id="family-board-section">
-          <button
-            type="button"
-            id="toggle-family-board-btn"
-            class="family-board-toggle"
-            aria-expanded="false"
-            aria-controls="family-board-body"
-          >
-            <span class="family-board-toggle-left">
-              <span aria-hidden="true">👨‍👩‍👧‍👦</span>
-              <span>Ver qué quieren los demás familiares</span>
-            </span>
-            <span id="family-board-chevron" class="chevron-icon" aria-hidden="true">▾</span>
-          </button>
-
-          <div id="family-board-body" class="family-board-body" hidden>
-            <div class="board-toolbar">
-              <span class="board-hint">Ideas publicadas por cada participante:</span>
-              <button type="button" id="part-refresh-board-btn" class="btn btn--outline btn--small">
-                🔄 Actualizar todo
-              </button>
-            </div>
-            <div id="participant-family-board" class="wishlists-board"></div>
-          </div>
         </div>
 
         <div class="participant-footer-link">

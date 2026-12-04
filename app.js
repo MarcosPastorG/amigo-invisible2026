@@ -773,17 +773,10 @@
     drawErrorTitle: document.getElementById('draw-error-title'),
     drawErrorMsg: document.getElementById('draw-error-msg'),
 
-    // Panel Organizador (Reparto + Tablón de deseos)
+    // Panel Organizador (Reparto privado)
     sentProgressPill: document.getElementById('sent-progress-pill'),
     distEventSummary: document.getElementById('dist-event-summary'),
-    orgTabLinks: document.getElementById('org-tab-links'),
-    orgTabWishes: document.getElementById('org-tab-wishes'),
-    orgPanelLinks: document.getElementById('org-panel-links'),
-    orgPanelWishes: document.getElementById('org-panel-wishes'),
     distributionList: document.getElementById('distribution-list'),
-    orgSyncStatus: document.getElementById('org-sync-status'),
-    orgRefreshWishesBtn: document.getElementById('org-refresh-wishes-btn'),
-    orgWishlistsBoard: document.getElementById('org-wishlists-board'),
     editDrawBtn: document.getElementById('edit-draw-btn'),
     resetDrawBtn: document.getElementById('reset-draw-btn'),
 
@@ -804,7 +797,7 @@
     hideAgainBtn: document.getElementById('hide-again-btn'),
     celebrateAgainBtn: document.getElementById('celebrate-again-btn'),
 
-    // Mi lista de deseos y tablón familiar (Modo Participante)
+    // Mi lista de deseos (Modo Participante)
     participantSyncBadge: document.getElementById('participant-sync-badge'),
     myWishForm: document.getElementById('my-wish-form'),
     myWishText: document.getElementById('my-wish-text'),
@@ -812,10 +805,6 @@
     addMyWishBtn: document.getElementById('add-my-wish-btn'),
     myWishFeedback: document.getElementById('my-wish-feedback'),
     myWishesList: document.getElementById('my-wishes-list'),
-    toggleFamilyBoardBtn: document.getElementById('toggle-family-board-btn'),
-    familyBoardBody: document.getElementById('family-board-body'),
-    partRefreshBoardBtn: document.getElementById('part-refresh-board-btn'),
-    participantFamilyBoard: document.getElementById('participant-family-board'),
 
     goOrganizerLink: document.getElementById('go-organizer-link'),
     errorHomeBtn: document.getElementById('error-home-btn'),
@@ -925,127 +914,6 @@
     }
 
     return li;
-  }
-
-  /**
-   * Renderiza el tablón completo de deseos de todos los participantes.
-   * Permite modo lectura (para participantes) o modo con edición opcional (para organizador).
-   */
-  function renderFamilyBoard(containerEl, {
-    board,
-    highlightSelfName = '',
-    allowOrganizerEdit = false,
-    onAddWishForMember = null,
-    onRemoveWishForMember = null,
-  }) {
-    containerEl.innerHTML = '';
-    const members = board.members || [];
-
-    if (members.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'wish-empty-hint';
-      empty.textContent = 'Todavía no hay participantes sincronizados en este tablón.';
-      containerEl.appendChild(empty);
-      return;
-    }
-
-    members.forEach((memberName) => {
-      const wishes = board.lists[memberName] || [];
-      const card = document.createElement('div');
-      card.className = 'member-wish-card';
-
-      const header = document.createElement('div');
-      header.className = 'member-wish-card-header';
-
-      const personWrap = document.createElement('div');
-      personWrap.className = 'member-wish-person';
-
-      const avatar = document.createElement('span');
-      avatar.className = 'avatar-circle';
-      avatar.setAttribute('aria-hidden', 'true');
-      avatar.textContent = getInitials(memberName);
-
-      const nameEl = document.createElement('span');
-      nameEl.className = 'member-wish-name';
-      nameEl.textContent = memberName === highlightSelfName ? `${memberName} (Tú)` : memberName;
-
-      personWrap.appendChild(avatar);
-      personWrap.appendChild(nameEl);
-
-      const rightControls = document.createElement('div');
-      rightControls.className = 'participant-actions';
-
-      const countBadge = document.createElement('span');
-      countBadge.className = `member-wish-count${wishes.length > 0 ? ' has-items' : ''}`;
-      countBadge.textContent = wishes.length === 0
-        ? 'Sin apuntar aún'
-        : `${wishes.length} ${wishes.length === 1 ? 'idea' : 'ideas'}`;
-      rightControls.appendChild(countBadge);
-
-      const isEditingThis = allowOrganizerEdit && state.orgEditingMember === memberName;
-
-      if (allowOrganizerEdit) {
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.className = 'btn-excl-toggle';
-        editBtn.textContent = isEditingThis ? 'Cerrar' : 'Editar deseos';
-        editBtn.addEventListener('click', () => {
-          state.orgEditingMember = isEditingThis ? null : memberName;
-          renderOrganizerWishlistsBoard();
-        });
-        rightControls.appendChild(editBtn);
-      }
-
-      header.appendChild(personWrap);
-      header.appendChild(rightControls);
-      card.appendChild(header);
-
-      if (wishes.length === 0) {
-        const emptyMsg = document.createElement('p');
-        emptyMsg.className = 'recipient-wishes-empty';
-        emptyMsg.textContent = `${memberName} aún no ha añadido regalos a su lista.`;
-        card.appendChild(emptyMsg);
-      } else {
-        const ul = document.createElement('ul');
-        ul.className = 'wish-items-list';
-        wishes.forEach((wish) => {
-          const deleteHandler = isEditingThis && onRemoveWishForMember
-            ? (wishId) => onRemoveWishForMember(memberName, wishId)
-            : null;
-          ul.appendChild(createWishItemElement(wish, deleteHandler));
-        });
-        card.appendChild(ul);
-      }
-
-      // Editor desplegable en el panel del organizador (útil para ayudar a familiares mayores)
-      if (isEditingThis && onAddWishForMember) {
-        const editor = document.createElement('form');
-        editor.className = 'member-inline-editor';
-        editor.innerHTML = `
-          <div class="field">
-            <input type="text" class="field-input field-input--compact org-wish-text" placeholder="Añadir deseo para ${escapeHtml(memberName)}..." maxlength="120" required />
-          </div>
-          <div class="wish-form-secondary-row">
-            <input type="text" class="field-input field-input--compact org-wish-extra" placeholder="Enlace o talla/detalle (opcional)" maxlength="240" />
-            <button type="submit" class="btn btn--secondary btn--small">+ Añadir</button>
-          </div>
-        `;
-        editor.addEventListener('submit', (ev) => {
-          ev.preventDefault();
-          const textInput = editor.querySelector('.org-wish-text');
-          const extraInput = editor.querySelector('.org-wish-extra');
-          const cleanText = textInput.value.trim();
-          const cleanExtra = extraInput.value.trim();
-          if (!cleanText) return;
-          textInput.value = '';
-          extraInput.value = '';
-          onAddWishForMember(memberName, cleanText, cleanExtra);
-        });
-        card.appendChild(editor);
-      }
-
-      containerEl.appendChild(card);
-    });
   }
 
   /* --------------------------------------------------------------------------
@@ -1367,10 +1235,6 @@
       envelopes,
     };
 
-    state.orgActiveTab = 'links';
-    state.orgEditingMember = null;
-    currentBoardData = loadBoardFromLocalCache(sync, memberNames);
-
     saveActiveDrawToStorage();
     renderDistributionView();
     showOnlyView(dom.viewDistribution);
@@ -1408,78 +1272,6 @@
     document.body.removeChild(tempArea);
   }
 
-  function setOrganizerTab(tabName) {
-    state.orgActiveTab = tabName;
-    const isLinks = tabName === 'links';
-
-    dom.orgTabLinks.classList.toggle('is-active', isLinks);
-    dom.orgTabLinks.setAttribute('aria-selected', String(isLinks));
-    dom.orgPanelLinks.hidden = !isLinks;
-
-    dom.orgTabWishes.classList.toggle('is-active', !isLinks);
-    dom.orgTabWishes.setAttribute('aria-selected', String(!isLinks));
-    dom.orgPanelWishes.hidden = isLinks;
-
-    if (!isLinks && state.activeDraw) {
-      refreshOrganizerWishlists();
-    }
-  }
-
-  async function refreshOrganizerWishlists() {
-    if (!state.activeDraw) return;
-    const { sync, members } = state.activeDraw;
-    updateSyncBadgeElement(dom.orgSyncStatus, 'saving');
-    const { online, board } = await fetchCloudWishlistBoard(sync, members);
-    currentBoardData = board;
-    updateSyncBadgeElement(dom.orgSyncStatus, online ? 'online' : 'offline');
-    renderOrganizerWishlistsBoard();
-  }
-
-  function renderOrganizerWishlistsBoard() {
-    if (!state.activeDraw) return;
-    const { sync, members } = state.activeDraw;
-
-    renderFamilyBoard(dom.orgWishlistsBoard, {
-      board: currentBoardData,
-      allowOrganizerEdit: true,
-      onAddWishForMember: async (memberName, text, extra) => {
-        updateSyncBadgeElement(dom.orgSyncStatus, 'saving');
-        try {
-          const { online, board } = await updatePersonWishlist(
-            sync,
-            memberName,
-            (items) => [...items, { id: generateId(), text, extra }],
-            members
-          );
-          currentBoardData = board;
-          updateSyncBadgeElement(dom.orgSyncStatus, online ? 'online' : 'offline');
-          renderOrganizerWishlistsBoard();
-          showToast(`Deseo añadido a la lista de ${memberName}`);
-        } catch (_) {
-          updateSyncBadgeElement(dom.orgSyncStatus, 'offline');
-          showToast('No se pudo sincronizar en este momento');
-        }
-      },
-      onRemoveWishForMember: async (memberName, wishId) => {
-        updateSyncBadgeElement(dom.orgSyncStatus, 'saving');
-        try {
-          const { online, board } = await updatePersonWishlist(
-            sync,
-            memberName,
-            (items) => items.filter((item) => item.id !== wishId),
-            members
-          );
-          currentBoardData = board;
-          updateSyncBadgeElement(dom.orgSyncStatus, online ? 'online' : 'offline');
-          renderOrganizerWishlistsBoard();
-          showToast('Deseo eliminado');
-        } catch (_) {
-          updateSyncBadgeElement(dom.orgSyncStatus, 'offline');
-        }
-      },
-    });
-  }
-
   function updateSentProgressUI() {
     if (!state.activeDraw) return;
     const total = state.activeDraw.envelopes.length;
@@ -1494,9 +1286,9 @@
 
   function renderDistributionView() {
     if (!state.activeDraw) return;
-    const { event, envelopes, sync, members } = state.activeDraw;
+    const { event, envelopes } = state.activeDraw;
 
-    dom.headerSubtitle.textContent = 'Panel privado · Enlaces secretos y listas de deseos del grupo';
+    dom.headerSubtitle.textContent = 'Panel de envío privado · Nadie ve a quién regala cada cual';
 
     dom.distEventSummary.innerHTML = '';
     [
@@ -1624,10 +1416,6 @@
       li.appendChild(btnGroup);
       dom.distributionList.appendChild(li);
     });
-
-    currentBoardData = loadBoardFromLocalCache(sync, members);
-    renderOrganizerWishlistsBoard();
-    setOrganizerTab(state.orgActiveTab);
   }
 
   /* --------------------------------------------------------------------------
@@ -1715,10 +1503,6 @@
       refreshParticipantWishlists(selfName, recipientName, sync, fallbackMembers, true);
     };
 
-    dom.partRefreshBoardBtn.onclick = () => {
-      refreshParticipantWishlists(selfName, recipientName, sync, fallbackMembers, true);
-    };
-
     // Añadir nuevo deseo a mi propia lista
     dom.myWishForm.onsubmit = async (ev) => {
       ev.preventDefault();
@@ -1768,17 +1552,6 @@
 
     dom.myWishText.oninput = () => {
       if (!dom.myWishFeedback.hidden) dom.myWishFeedback.hidden = true;
-    };
-
-    // Desplegable del tablón familiar completo
-    dom.toggleFamilyBoardBtn.onclick = () => {
-      const isExpanded = dom.toggleFamilyBoardBtn.getAttribute('aria-expanded') === 'true';
-      const nextState = !isExpanded;
-      dom.toggleFamilyBoardBtn.setAttribute('aria-expanded', String(nextState));
-      dom.familyBoardBody.hidden = !nextState;
-      if (nextState) {
-        refreshParticipantWishlists(selfName, recipientName, sync, fallbackMembers);
-      }
     };
 
     // Auto-refrescar al volver a abrir la pestaña del navegador en el móvil
@@ -1853,13 +1626,6 @@
         dom.myWishesList.appendChild(li);
       });
     }
-
-    // 3. Renderizar tablón general de toda la familia (solo lectura para no borrar lo ajeno)
-    renderFamilyBoard(dom.participantFamilyBoard, {
-      board: currentBoardData,
-      highlightSelfName: selfName,
-      allowOrganizerEdit: false,
-    });
   }
 
   /* --------------------------------------------------------------------------
@@ -1991,14 +1757,6 @@
     });
 
     dom.setupForm.addEventListener('submit', handleRunDraw);
-
-    // Pestañas del panel de organizador
-    dom.orgTabLinks.addEventListener('click', () => setOrganizerTab('links'));
-    dom.orgTabWishes.addEventListener('click', () => setOrganizerTab('wishes'));
-    dom.orgRefreshWishesBtn.addEventListener('click', async () => {
-      await refreshOrganizerWishlists();
-      showToast('✓ Listas de deseos actualizadas');
-    });
 
     dom.editDrawBtn.addEventListener('click', () => {
       openConfirmModal({
