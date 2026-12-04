@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Organiza el Amigo Invisible en familia con listas de deseos en tiempo real, de forma privada, sencilla y sin registro." />
+  <meta name="theme-color" content="#1B4332" />
+  <title>Amigo Invisible en Familia</title>
+
+  <!-- Tipografías cálidas y muy legibles (con fallback seguro del sistema) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Ruta relativa estricta para compatibilidad con GitHub Pages -->
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Lienzo ligero para el confeti en la revelación del regalo -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Decoración ambiental sutil -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-glow ambient-glow--red"></div>
+    <div class="ambient-glow ambient-glow--green"></div>
+  </div>
+
+  <div class="page-shell">
+    <!-- Cabecera principal -->
+    <header class="site-header">
+      <div class="brand-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 12 20 22 4 22 4 12"></polyline>
+          <rect x="2" y="7" width="20" height="5" rx="1"></rect>
+          <line x1="12" y1="22" x2="12" y2="7"></line>
+          <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+        </svg>
+        <span>Edición Familiar</span>
+      </div>
+      <h1 class="site-title">Amigo Invisible</h1>
+      <p class="site-subtitle" id="header-subtitle">
+        Con listas de deseos en vivo · 100% secreto hasta para quien organiza
+      </p>
+    </header>
+
+    <main class="main-container">
+      <!-- =========================================================
+           MODO ORGANIZADOR: Paso 1 — Configurar y crear el sorteo
+           ========================================================= -->
+      <section id="view-setup" class="card view-section" hidden aria-labelledby="setup-heading">
+        <div class="section-intro">
+          <span class="step-pill">Modo Organizador</span>
+          <h2 id="setup-heading" class="card-title">Prepara el sorteo familiar</h2>
+          <p class="card-desc">
+            Rellena los detalles, añade a los participantes y genera un enlace secreto para cada uno con su propia lista de deseos conectada.
+          </p>
+        </div>
+
+        <form id="setup-form" novalidate>
+          <!-- Bloque 1: Datos del evento -->
+          <fieldset class="form-group-box">
+            <legend class="box-legend">
+              <span class="legend-number">1</span>
+              Datos del encuentro
+            </legend>
+
+            <div class="field">
+              <label for="event-title" class="field-label">Título del evento <span class="req-mark">*</span></label>
+              <input
+                type="text"
+                id="event-title"
+                class="field-input"
+                placeholder="Ej. Amigo Invisible Familia 2026"
+                value="Amigo Invisible Familia 2026"
+                maxlength="80"
+                required
+              />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="event-budget" class="field-label">Presupuesto máximo</label>
+                <input
+                  type="text"
+                  id="event-budget"
+                  class="field-input"
+                  placeholder="Ej. 25 €"
+                  value="25 €"
+                  maxlength="40"
+                />
+              </div>
+
+              <div class="field">
+                <label for="event-date" class="field-label">Fecha de entrega</label>
+                <input
+                  type="date"
+                  id="event-date"
+                  class="field-input"
+                />
+              </div>
+            </div>
+
+            <!-- Accesos rápidos de fechas navideñas -->
+            <div class="quick-dates" aria-label="Fechas navideñas frecuentes">
+              <span class="quick-dates-label">Fechas típicas:</span>
+              <button type="button" class="chip-btn" data-preset-date="12-24">Nochebuena (24 dic)</button>
+              <button type="button" class="chip-btn" data-preset-date="12-25">Navidad (25 dic)</button>
+              <button type="button" class="chip-btn" data-preset-date="01-06">Reyes (6 ene)</button>
+            </div>
+
+            <div class="field">
+              <label for="event-notes" class="field-label">Notas o pistas opcionales</label>
+              <textarea
+                id="event-notes"
+                class="field-input field-textarea"
+                rows="2"
+                maxlength="280"
+                placeholder="Ej. ¡Valen regalos hechos a mano! Poned ideas en vuestra lista de deseos."
+              ></textarea>
+            </div>
+          </fieldset>
+
+          <!-- Bloque 2: Participantes y exclusiones -->
+          <fieldset class="form-group-box">
+            <legend class="box-legend">
+              <span class="legend-number">2</span>
+              Participantes y exclusiones
+            </legend>
+
+            <p class="helper-text">
+              Añade al menos a <strong>3 personas</strong> (¡inclúyete tú también si participas!). Después puedes pulsar en <em>«Exclusiones»</em> junto a cada nombre para indicar parejas o quién no debe regalar a quién.
+            </p>
+
+            <div class="add-participant-bar">
+              <label for="participant-input" class="sr-only">Nombre del participante</label>
+              <input
+                type="text"
+                id="participant-input"
+                class="field-input"
+                placeholder="Escribe un nombre (ej. Abuela Carmen, Tío Luis...)"
+                maxlength="45"
+                autocomplete="off"
+              />
+              <button type="button" id="add-participant-btn" class="btn btn--secondary">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Añadir</span>
+              </button>
+            </div>
+
+            <p id="participant-feedback" class="inline-feedback" role="alert" hidden></p>
+
+            <!-- Barra de estado de participantes y modo mutuo -->
+            <div class="participants-toolbar">
+              <span id="participant-count-badge" class="count-badge">0 participantes (mínimo 3)</span>
+              <label class="mutual-toggle" title="Si está activado, al marcar que A no regala a B también se marcará que B no regala a A">
+                <input type="checkbox" id="mutual-exclusion-toggle" checked />
+                <span>Exclusión mutua (parejas)</span>
+              </label>
+            </div>
+
+            <!-- Lista dinámica de participantes -->
+            <ul id="participants-list" class="participants-list" aria-live="polite"></ul>
+
+            <!-- Estado vacío -->
+            <div id="participants-empty" class="empty-box">
+              <p>Aún no has añadido a nadie. Escribe el primer nombre arriba y pulsa <strong>Añadir</strong>.</p>
+            </div>
+          </fieldset>
+
+          <!-- Alerta de error de validación o sorteo imposible -->
+          <div id="draw-error-box" class="alert-box alert-box--error" role="alert" hidden>
+            <div class="alert-icon" aria-hidden="true">⚠️</div>
+            <div class="alert-content">
+              <strong id="draw-error-title">No se ha podido realizar el sorteo</strong>
+              <p id="draw-error-msg"></p>
+            </div>
+          </div>
+
+          <div class="privacy-note">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span><strong>Cero spoilers + Listas de deseos:</strong> No verás a quién le toca nadie, y cada familiar podrá añadir o quitar lo que quiere recibir desde su propio enlace.</span>
+          </div>
+
+          <button type="submit" id="run-draw-btn" class="btn btn--primary btn--large btn--full">
+            <span id="run-draw-btn-label">🎄 Realizar sorteo secreto</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- =========================================================
+           MODO ORGANIZADOR: Paso 2 — Panel de reparto y Listas
+           ========================================================= -->
+      <section id="view-distribution" class="card view-section" hidden aria-labelledby="dist-heading">
+        <div class="section-intro">
+          <div class="dist-top-badges">
+            <span class="step-pill step-pill--success">✓ Sorteo completado</span>
+            <span id="sent-progress-pill" class="progress-pill">0 de 0 enviados</span>
+          </div>
+          <h2 id="dist-heading" class="card-title">Panel del sorteo familiar</h2>
+          <p class="card-desc">
+            Envía a cada familiar <strong>únicamente su enlace</strong> o consulta el tablón de deseos para ver qué va pidiendo cada uno.
+          </p>
+        </div>
+
+        <!-- Resumen compacto del evento -->
+        <div class="event-summary-strip" id="dist-event-summary"></div>
+
+        <!-- Pestañas del Modo Organizador: Reparto de enlaces vs Listas de deseos -->
+        <div class="seg-tabs" role="tablist" aria-label="Secciones del sorteo">
+          <button
+            type="button"
+            id="org-tab-links"
+            class="seg-tab is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="org-panel-links"
+          >
+            📨 Enlaces secretos
+          </button>
+          <button
+            type="button"
+            id="org-tab-wishes"
+            class="seg-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="org-panel-wishes"
+          >
+            🎁 Listas de deseos
+          </button>
+        </div>
+
+        <!-- Panel 1: Lista de participantes con botones de envío -->
+        <div id="org-panel-links" role="tabpanel" aria-labelledby="org-tab-links">
+          <ul id="distribution-list" class="distribution-list"></ul>
+        </div>
+
+        <!-- Panel 2: Tablón de listas de deseos de todos los participantes -->
+        <div id="org-panel-wishes" role="tabpanel" aria-labelledby="org-tab-wishes" hidden>
+          <div class="board-toolbar">
+            <span id="org-sync-status" class="sync-status">☁️ Conectado en tiempo real</span>
+            <button type="button" id="org-refresh-wishes-btn" class="btn btn--outline btn--small">
+              🔄 Actualizar listas
+            </button>
+          </div>
+          <p class="helper-text">
+            Aquí aparece lo que cada familiar va añadiendo desde su móvil. Si alguien mayor necesita ayuda, también puedes pulsar en <em>«Editar deseos»</em> en su tarjeta.
+          </p>
+          <div id="org-wishlists-board" class="wishlists-board"></div>
+        </div>
+
+        <!-- Nota de persistencia y botón de reinicio -->
+        <div class="dist-footer">
+          <p class="persistence-hint">
+            💾 Este panel se guarda automáticamente en tu navegador por si cierras o recargas la página sin querer antes de terminar de enviarlos.
+          </p>
+          <div class="dist-actions">
+            <button type="button" id="edit-draw-btn" class="btn btn--ghost">
+              Modificar participantes y repetir sorteo
+            </button>
+            <button type="button" id="reset-draw-btn" class="btn btn--danger-outline">
+              Empezar nuevo sorteo desde cero
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           MODO PARTICIPANTE: Revelación + Listas de Deseos en vivo
+           ========================================================= -->
+      <section id="view-participant" class="card card--festive view-section" hidden aria-labelledby="participant-greeting">
+        <div class="festive-ribbon" aria-hidden="true">✦ Sobre Secreto Personal ✦</div>
+
+        <h2 id="participant-greeting" class="participant-greeting">¡Hola!</h2>
+        <p class="participant-event-name" id="participant-event-title"></p>
+
+        <!-- Tarjeta con detalles del evento -->
+        <div class="details-grid" id="participant-details">
+          <div class="detail-item" id="detail-budget-wrap">
+            <span class="detail-label">Presupuesto orientativo</span>
+            <strong class="detail-value" id="participant-budget"></strong>
+          </div>
+          <div class="detail-item" id="detail-date-wrap">
+            <span class="detail-label">Día de entrega</span>
+            <strong class="detail-value" id="participant-date"></strong>
+          </div>
+          <div class="detail-item detail-item--full" id="detail-notes-wrap" hidden>
+            <span class="detail-label">Notas de la familia</span>
+            <p class="detail-notes" id="participant-notes"></p>
+          </div>
+        </div>
+
+        <!-- 1. ZONA INTERACTIVA: Caja cerrada vs Resultado revelado + Deseos del destinatario -->
+        <div class="reveal-stage">
+          <!-- Estado inicial oculto para evitar miradas indiscretas -->
+          <div id="gift-closed-state" class="gift-closed-state">
+            <p class="privacy-eyes-hint">👀 Asegúrate de que nadie esté mirando tu pantalla</p>
+
+            <button type="button" id="reveal-btn" class="gift-box-trigger" aria-label="Toca para descubrir a quién le regalas">
+              <span class="gift-illustration" aria-hidden="true">
+                <svg class="gift-svg" viewBox="0 0 120 120" width="108" height="108">
+                  <ellipse cx="60" cy="108" rx="40" ry="7" fill="rgba(27, 67, 50, 0.14)" />
+                  <g class="gift-body">
+                    <rect x="24" y="54" width="72" height="50" rx="6" fill="#8C1D2E" />
+                    <rect x="53" y="54" width="14" height="50" fill="#DFB760" />
+                  </g>
+                  <g class="gift-lid">
+                    <path d="M60 36 C44 16, 26 24, 38 38 C45 43, 55 39, 60 36 Z" fill="#DFB760" />
+                    <path d="M60 36 C76 16, 94 24, 82 38 C75 43, 65 39, 60 36 Z" fill="#C89B3C" />
+                    <circle cx="60" cy="36" r="5" fill="#F6DEA2" />
+                    <rect x="18" y="36" width="84" height="18" rx="5" fill="#A4243B" />
+                    <rect x="53" y="36" width="14" height="18" fill="#F0CE7E" />
+                  </g>
+                </svg>
+              </span>
+              <span class="gift-cta-text">Toca para descubrir a quién le regalas</span>
+              <span class="gift-cta-sub">Pulsa sobre el regalo para abrir tu sobre</span>
+            </button>
+          </div>
+
+          <!-- Estado revelado (Nombre + Qué quiere esa persona) -->
+          <div id="gift-revealed-state" class="gift-revealed-state" hidden aria-live="polite">
+            <span class="reveal-pretitle">Este año eres el Amigo Invisible de...</span>
+            <div class="recipient-spotlight">
+              <span class="sparkle-deco" aria-hidden="true">✨</span>
+              <strong id="recipient-name" class="recipient-name"></strong>
+              <span class="sparkle-deco" aria-hidden="true">✨</span>
+            </div>
+            <p class="secret-reminder">🤫 ¡Guarda bien el secreto hasta el día de repartir los regalos!</p>
+
+            <!-- Sub-tarjeta en vivo: Qué le gustaría recibir a la persona que te ha tocado -->
+            <div class="recipient-wishes-panel" id="recipient-wishes-panel">
+              <div class="recipient-wishes-header">
+                <h3 class="recipient-wishes-title" id="recipient-wishes-heading">🎁 Lo que le gustaría recibir</h3>
+                <button type="button" id="refresh-recipient-wishes-btn" class="btn-inline-refresh" title="Comprobar si ha añadido algo nuevo">
+                  🔄 Actualizar
+                </button>
+              </div>
+              <div id="recipient-wishes-content" class="recipient-wishes-content"></div>
+            </div>
+
+            <div class="reveal-secondary-actions">
+              <button type="button" id="hide-again-btn" class="btn btn--secondary btn--small">
+                🙈 Volver a ocultar nombre
+              </button>
+              <button type="button" id="celebrate-again-btn" class="btn btn--ghost btn--small">
+                🎉 Más confeti
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. MI PROPIA LISTA DE DESEOS (Añadir y quitar cosas cuando quiera) -->
+        <div class="wishlist-section" id="my-wishlist-section">
+          <div class="wishlist-section-header">
+            <div>
+              <h3 class="wishlist-title" id="my-wishlist-heading">✍️ Mi lista de deseos</h3>
+              <p class="wishlist-subtitle">
+                Añade o quita ideas cuando quieras. Quien te regale las verá automáticamente desde su enlace sin descubrirse.
+              </p>
+            </div>
+            <span id="participant-sync-badge" class="sync-status">☁️ En vivo</span>
+          </div>
+
+          <form id="my-wish-form" class="wish-add-form" novalidate>
+            <div class="field">
+              <label for="my-wish-text" class="sr-only">¿Qué te gustaría recibir?</label>
+              <input
+                type="text"
+                id="my-wish-text"
+                class="field-input"
+                placeholder="Ej. Libro de novela negra, jersey verde talla M, perfume..."
+                maxlength="120"
+              />
+            </div>
+            <div class="wish-form-secondary-row">
+              <input
+                type="text"
+                id="my-wish-link"
+                class="field-input field-input--compact"
+                placeholder="Enlace a tienda o detalles extra (opcional)"
+                maxlength="240"
+              />
+              <button type="submit" id="add-my-wish-btn" class="btn btn--secondary">
+                <span>+ Añadir deseo</span>
+              </button>
+            </div>
+          </form>
+
+          <p id="my-wish-feedback" class="inline-feedback" role="alert" hidden></p>
+
+          <ul id="my-wishes-list" class="wish-items-list" aria-live="polite"></ul>
+        </div>
+
+        <!-- 3. APARTADO FAMILIAR: Ver qué quieren todas las personas del sorteo -->
+        <div class="family-board-section" id="family-board-section">
+          <button
+            type="button"
+            id="toggle-family-board-btn"
+            class="family-board-toggle"
+            aria-expanded="false"
+            aria-controls="family-board-body"
+          >
+            <span class="family-board-toggle-left">
+              <span aria-hidden="true">👨‍👩‍👧‍👦</span>
+              <span>Ver qué quieren los demás familiares</span>
+            </span>
+            <span id="family-board-chevron" class="chevron-icon" aria-hidden="true">▾</span>
+          </button>
+
+          <div id="family-board-body" class="family-board-body" hidden>
+            <div class="board-toolbar">
+              <span class="board-hint">Ideas publicadas por cada participante:</span>
+              <button type="button" id="part-refresh-board-btn" class="btn btn--outline btn--small">
+                🔄 Actualizar todo
+              </button>
+            </div>
+            <div id="participant-family-board" class="wishlists-board"></div>
+          </div>
+        </div>
+
+        <div class="participant-footer-link">
+          <a href="./" id="go-organizer-link">¿Quieres organizar otro sorteo familiar? Crear uno nuevo</a>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           MODO ERROR: Enlace dañado o incompleto
+           ========================================================= -->
+      <section id="view-error" class="card view-section" hidden aria-labelledby="error-heading">
+        <div class="error-state">
+          <div class="error-illustration" aria-hidden="true">🎄❓</div>
+          <h2 id="error-heading" class="card-title">¡Vaya! Este enlace no se puede abrir</h2>
+          <p class="card-desc">
+            Parece que el enlace se ha cortado al copiarlo o se ha modificado algún carácter por error. No pasa nada: pídele a la persona que organizó el sorteo que te vuelva a enviar tu enlace por WhatsApp.
+          </p>
+          <a href="./" id="error-home-btn" class="btn btn--primary">
+            Ir a la página principal para crear un sorteo
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Hecho con cariño para disfrutar en familia · 100% privado</p>
+    </footer>
+  </div>
+
+  <!-- Modal accesible de confirmación para reiniciar o repetir sorteo -->
+  <div id="confirm-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title" class="modal-title">¿Seguro que quieres continuar?</h3>
+      <p id="modal-desc" class="modal-desc"></p>
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel-btn" class="btn btn--secondary">Cancelar</button>
+        <button type="button" id="modal-confirm-btn" class="btn btn--danger">Sí, confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast flotante para feedback inmediato -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Ruta relativa estricta para compatibilidad con GitHub Pages -->
+  <script src="./app.js"></script>
+</body>
+</html>
